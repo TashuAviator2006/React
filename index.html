@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>👻 Ghost Aviator – Exact Next Odd (Live Rules)</title>
+<style>
+  :root{
+    --bg:#0b0e14; --card:#111827; --ink:#e5e7eb; --muted:#a5b4fc; --line:#1f2937;
+    --pill:#0f172a; --accent:#7c3aed; --ok:#22c55e; --warn:#f59e0b; --danger:#ef4444;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;font:15px/1.6 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Arial;color:var(--ink);background:var(--bg)}
+  .wrap{max-width:980px;margin:26px auto;padding:0 16px}
+  header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:10px;flex-wrap:wrap}
+  h1{margin:0;font-size:20px;color:#c4b5fd}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+  .row{display:grid;gap:12px}
+  @media(min-width:960px){.row{grid-template-columns:1.05fr .95fr}}
+  .label{font-size:12px;opacity:.85;margin-bottom:6px}
+  .inp,.sel{width:100%;background:var(--pill);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:inherit}
+  .btn{background:var(--pill);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer}
+  .btn:hover{filter:brightness(1.08)}
+  .btnAccent{background:var(--accent);border-color:transparent}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{background:var(--pill);border:1px solid var(--line);padding:6px 10px;border-radius:999px;font-size:12px;cursor:pointer}
+  .out{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .value{font-weight:800;font-size:28px;letter-spacing:.2px}
+  .badge{font-size:12px;padding:4px 8px;border-radius:999px;border:1px solid var(--line);background:var(--pill)}
+  .b-ok{background:rgba(34,197,94,.12);color:#86efac;border-color:#14532d}
+  .b-warn{background:rgba(245,158,11,.12);color:#fde68a;border-color:#713f12}
+  .b-danger{background:rgba(239,68,68,.12);color:#fecaca;border-color:#7f1d1d}
+  .tiny{font-size:11px;opacity:.75}
+  .hist{width:100%;border-collapse:collapse;border-spacing:0}
+  .hist th,.hist td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;font-size:13px}
+  .tools{display:flex;gap:8px;flex-wrap:wrap}
+  .pill{padding:6px 10px;border-radius:999px;background:var(--pill);border:1px solid var(--line);font-size:12px}
+  .right{justify-self:end}
+  .sectionTitle{font-size:14px;color:#c4b5fd;margin:10px 0 6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>👻 Ghost Aviator – Exact Next Odd (Live Rules)</h1>
+    <div class="tools">
+      <button id="exportJson" class="btn">⬇️ Export</button>
+      <label class="btn" style="display:inline-flex;align-items:center;gap:8px;cursor:pointer">
+        ⬆️ Import <input id="importJson" type="file" accept="application/json" style="display:none">
+      </label>
+      <button id="clearAll" class="btn">🗑️ Clear</button>
+    </div>
+  </header>
+
+  <div class="row">
+    <!-- Predict panel -->
+    <section class="card">
+      <div class="label">මෑතම CRASH වූ odd එක (උදා: 4.55)</div>
+      <input id="lastOdd" class="inp" type="number" step="0.01" min="1.00" placeholder="e.g. 4.55" />
+
+      <div style="height:8px"></div>
+      <div class="chips">
+        <button class="chip" data-demo="1.00">1.00x</button>
+        <button class="chip" data-demo="1.47">1.47x</button>
+        <button class="chip" data-demo="2.05">2.05x</button>
+        <button class="chip" data-demo="4.55">4.55x</button>
+        <button class="chip" data-demo="7.22">7.22x</button>
+        <button class="chip" data-demo="58.01">58.01x</button>
+        <button class="chip" data-demo="84.79">84.79x</button>
+        <button class="chip" data-demo="719.91">719.91x</button>
+      </div>
+
+      <div style="height:10px"></div>
+      <div class="tools">
+        <button id="predictBtn" class="btn btnAccent">🔮 Predict Exact Next</button>
+        <label class="pill" style="display:flex;align-items:center;gap:8px">
+          <input id="autoRemember" type="checkbox" checked> Save to log
+        </label>
+      </div>
+
+      <div style="height:12px"></div>
+      <div class="out">
+        <div class="value" id="nextVal">—</div>
+        <span class="badge" id="risk">—</span>
+        <span class="badge" id="note">—</span>
+      </div>
+      <div style="height:6px"></div>
+      <div id="tip" class="tiny">Enter last crash odd → “Predict Exact Next”.</div>
+
+      <div class="sectionTitle">✔️ Actual Next (hit/miss & loss-adjust)</div>
+      <div class="tools" style="flex-wrap:wrap">
+        <input id="actualNext" class="inp" type="number" step="0.01" min="1.00" placeholder="Enter actual next odd (e.g. 3.13)" style="max-width:220px">
+        <button id="saveActual" class="btn">💾 Save</button>
+        <button id="skipActual" class="btn">⏭️ Skip</button>
+        <span class="tiny" id="lastPredLbl" style="opacity:.8"></span>
+      </div>
+    </section>
+
+    <!-- Stats -->
+    <section class="card">
+      <div class="sectionTitle">📊 Quick Stats</div>
+      <div class="tools" style="justify-content:space-between">
+        <span class="pill">Samples: <b id="stCount">0</b></span>
+        <span class="pill">Low streak now: <b id="stLowStreak">0</b></span>
+        <span class="pill">Last ≥10x seen: <b id="stLastHigh">—</b></span>
+        <span class="pill">Loss-adjust active: <b id="stLossAdj">No</b></span>
+      </div>
+
+      <div class="sectionTitle">🧠 Rule Hints</div>
+      <ul class="tiny" style="margin:0 0 4px 18px;line-height:1.45">
+        <li>High spike (≥50x) → next usually <b>safe low</b> (≈1.25–1.60)</li>
+        <li>Low streak (≤2x) ×3 → next often <b>mid</b> (≈4.5–7.0)</li>
+        <li>Mid (3–10x) → next often <b>low</b> (≈1.35–2.0)</li>
+        <li><b>Loss-adjust</b>: Actual &lt; Predicted → force next safe low</li>
+      </ul>
+    </section>
+  </div>
+
+  <div style="height:14px"></div>
+
+  <!-- History -->
+  <section class="card">
+    <div class="label">After Rounds Log (persistent)</div>
+    <table class="hist">
+      <thead>
+        <tr>
+          <th>#</th><th>Last Crash</th><th>Predicted Next</th><th>Risk</th><th>Actual</th><th>Hit?</th><th>Time</th>
+        </tr>
+      </thead>
+      <tbody id="histBody"><tr><td colspan="7" class="tiny" style="opacity:.7">No items yet.</td></tr></tbody>
+    </table>
+  </section>
+
+  <div style="height:18px"></div>
+  <div class="tiny" style="opacity:.6">Disclaimer: Probabilities only. No guarantees. Gamble responsibly.</div>
+</div>
+
+<script>
+/* ================== STATE ================== */
+const LS_KEY = 'ghost_exact_next_v1';
+function loadState(){
+  try{ return JSON.parse(localStorage.getItem(LS_KEY)) || {
+    history: [],  // {ts,last,pred,label,actual,hit,lossAdjustUsed}
+    lossAdjust:false,  // turn on after miss (actual<pred)
+    lowStreak:0,       // running low (<=2x) streak
+    lastPred:null      // last predicted value
+  }; }catch{ return {history:[],lossAdjust:false,lowStreak:0,lastPred:null}; }
+}
+let S = loadState();
+function save(){ localStorage.setItem(LS_KEY, JSON.stringify(S)); }
+
+/* ================== UI REFS ================== */
+const lastOdd = document.getElementById('lastOdd');
+const nextVal = document.getElementById('nextVal');
+const riskEl  = document.getElementById('risk');
+const noteEl  = document.getElementById('note');
+const tipEl   = document.getElementById('tip');
+const autoRemember = document.getElementById('autoRemember');
+const histBody = document.getElementById('histBody');
+const actualNext = document.getElementById('actualNext');
+const lastPredLbl = document.getElementById('lastPredLbl');
+const stCount = document.getElementById('stCount');
+const stLowStreak = document.getElementById('stLowStreak');
+const stLastHigh = document.getElementById('stLastHigh');
+const stLossAdj = document.getElementById('stLossAdj');
+
+/* ================== HELPERS ================== */
+function nowStr(){ return new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'}); }
+function fmt(x){ return Number(x).toFixed(2); }
+function setBadge(el, text, cls){ el.textContent=text; el.className='badge '+cls; }
+
+/* ================== CORE RULES ==================
+   Returns exact next prediction + label + notes.
+*/
+function predictExact(last){
+  last = Number(last);
+  // LOSS ADJUST: if previous miss with actual<pred, force safe low
+  if (S.lossAdjust){
+    const val = 1.40;  // conservative safe anchor
+    return {pred:val, label:'Loss-adjust (safe)', cls:'b-ok', note:'Forced safe after miss'};
+  }
+
+  // HIGH SPIKES RESET
+  if (last >= 300) return {pred:1.28, label:'Safe (reset)', cls:'b-ok', note:'Ultra high reset'};
+  if (last >= 100) return {pred:1.32, label:'Safe (reset)', cls:'b-ok', note:'Very high reset'};
+  if (last >= 50)  return {pred:1.42, label:'Safe', cls:'b-ok', note:'High spike → low'};
+
+  // MID-HIGH (10–50)
+  if (last >= 10)  return {pred:1.55, label:'Safe', cls:'b-ok', note:'Mid-high → low'};
+
+  // UPPER MID (6–10)
+  if (last >= 6)   return {pred:1.45, label:'Safe', cls:'b-ok', note:'Mid → low'};
+
+  // MID (3–6)
+  if (last >= 3)   return {pred:1.60, label:'Safe', cls:'b-ok', note:'3–6x → low'};
+
+  // LOW-MID (2–3) → often mid spike 4.7–6.5 (use anchor 5.20)
+  if (last >= 2)   return {pred:5.20, label:'Mid spike', cls:'b-warn', note:'2–3x → mid jump'};
+
+  // ULTRA LOW (1–2):
+  // use low-streak logic: if streak<3 keep low; else mid-high jump (≈6.2)
+  if (S.lowStreak >= 3) return {pred:6.20, label:'Mid-high spike', cls:'b-warn', note:'Low streak break'};
+  return {pred:3.80, label:'Mid', cls:'b-warn', note:'Low→mid transition'};
+}
+
+/* update low streak counter based on actual */
+function updateLowStreak(actual){
+  if (actual <= 2.0) S.lowStreak += 1;
+  else S.lowStreak = 0;
+}
+
+/* ================== RENDER ================== */
+function renderStats(){
+  stCount.textContent = S.history.length;
+  stLowStreak.textContent = S.lowStreak;
+  // last >=10x index
+  const idx = [...S.history].reverse().findIndex(h => h.last >= 10);
+  stLastHigh.textContent = idx<0 ? '—' : (idx===0 ? 'just now' : `${idx} ago`);
+  stLossAdj.textContent = S.lossAdjust ? 'Yes' : 'No';
+}
+function renderHistory(){
+  if (!S.history.length){
+    histBody.innerHTML = `<tr><td colspan="7" class="tiny" style="opacity:.7">No items yet.</td></tr>`;
+    renderStats();
+    return;
+  }
+  histBody.innerHTML = '';
+  [...S.history].reverse().forEach((h,i)=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${S.history.length - i}</td>
+      <td>${fmt(h.last)}x</td>
+      <td>${fmt(h.pred)}x</td>
+      <td>${h.label}</td>
+      <td>${h.actual!=null? fmt(h.actual)+'x':'—'}</td>
+      <td>${h.hit==null?'—':(h.hit?'✅':'❌')}</td>
+      <td>${new Date(h.ts).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'})}</td>
+    `;
+    histBody.appendChild(tr);
+  });
+  renderStats();
+}
+function showPrediction(p){
+  nextVal.textContent = `${fmt(p.pred)}x`;
+  setBadge(riskEl, p.label, p.cls);
+  setBadge(noteEl, p.note, 'b-ok');
+  tipEl.textContent = 'Prediction generated.';
+}
+
+/* ================== EVENTS ================== */
+document.querySelectorAll('.chip').forEach(ch => ch.addEventListener('click', ()=> lastOdd.value = ch.dataset.demo));
+
+document.getElementById('predictBtn').addEventListener('click', ()=>{
+  const v = parseFloat(lastOdd.value);
+  if (isNaN(v) || v < 1){ tipEl.textContent='Enter a valid last crash odd (>=1).'; return; }
+  const p = predictExact(v);
+  S.lastPred = p.pred;
+  lastPredLbl.textContent = `Last predicted: ${fmt(p.pred)}x (${p.label})`;
+  showPrediction(p);
+
+  if (autoRemember.checked){
+    S.history.push({ts:Date.now(), last:v, pred:p.pred, label:p.label, actual:null, hit:null, lossAdjustUsed:S.lossAdjust});
+    save(); renderHistory();
+  }
+});
+
+document.getElementById('saveActual').addEventListener('click', ()=>{
+  const a = parseFloat(actualNext.value);
+  if (isNaN(a) || a < 1){ tipEl.textContent='Enter a valid actual next odd (>=1).'; return; }
+  if (!S.history.length){ tipEl.textContent='Predict first, then save actual.'; return; }
+
+  const lastRec = S.history[S.history.length-1];
+  lastRec.actual = a;
+
+  // HIT/MISS window: consider +/- 15% around predicted as hit
+  const tol = 0.15 * lastRec.pred;
+  const hit = Math.abs(a - lastRec.pred) <= tol;
+  lastRec.hit = hit;
+
+  // LOSS ADJUST: if actual < predicted → force safe next time
+  S.lossAdjust = (a < lastRec.pred);
+
+  // Update low streak for future logic
+  updateLowStreak(a);
+
+  save(); renderHistory();
+  actualNext.value = '';
+  tipEl.textContent = `Saved. Hit = ${hit ? 'YES' : 'NO'} • Loss-adjust ${S.lossAdjust?'ON':'OFF'} • Low streak ${S.lowStreak}`;
+});
+
+document.getElementById('skipActual').addEventListener('click', ()=>{
+  actualNext.value=''; tipEl.textContent='Skipped.';
+});
+
+/* ===== Export/Import/Clear ===== */
+document.getElementById('exportJson').addEventListener('click', ()=>{
+  const blob = new Blob([JSON.stringify(S,null,2)], {type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'ghost_exact_next_data.json'; a.click();
+});
+document.getElementById('importJson').addEventListener('change', (e)=>{
+  const f = e.target.files[0]; if(!f) return;
+  const fr = new FileReader();
+  fr.onload = ()=>{ try{
+    const obj = JSON.parse(fr.result);
+    if (!obj || !Array.isArray(obj.history)) throw 0;
+    S = Object.assign({history:[],lossAdjust:false,lowStreak:0,lastPred:null}, obj);
+    save(); renderHistory(); renderStats(); tipEl.textContent='Imported.';
+  }catch{ tipEl.textContent='Invalid file.'; } };
+  fr.readAsText(f);
+});
+document.getElementById('clearAll').addEventListener('click', ()=>{
+  if (!confirm('Clear all saved data?')) return;
+  S = {history:[],lossAdjust:false,lowStreak:0,lastPred:null};
+  save(); renderHistory(); renderStats();
+});
+
+/* ===== boot ===== */
+renderHistory(); renderStats();
+</script>
+</body>
+</html>
